@@ -1,12 +1,4 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
-
-import React from 'react';
-import type {PropsWithChildren} from 'react';
+import React, {type FC, type PropsWithChildren, useMemo} from 'react';
 import {
   SafeAreaView,
   ScrollView,
@@ -15,6 +7,8 @@ import {
   Text,
   useColorScheme,
   View,
+  type ViewStyle,
+  type TextStyle,
 } from 'react-native';
 
 import {
@@ -25,42 +19,54 @@ import {
   ReloadInstructions,
 } from 'react-native/Libraries/NewAppScreen';
 
-type SectionProps = PropsWithChildren<{
+interface SectionProps extends PropsWithChildren {
   title: string;
-}>;
-
-function Section({children, title}: SectionProps): React.JSX.Element {
-  const isDarkMode = useColorScheme() === 'dark';
-  return (
-    <View style={styles.sectionContainer}>
-      <Text
-        style={[
-          styles.sectionTitle,
-          {
-            color: isDarkMode ? Colors.white : Colors.black,
-          },
-        ]}>
-        {title}
-      </Text>
-      <Text
-        style={[
-          styles.sectionDescription,
-          {
-            color: isDarkMode ? Colors.light : Colors.dark,
-          },
-        ]}>
-        {children}
-      </Text>
-    </View>
-  );
 }
 
-function App(): React.JSX.Element {
+const Section: FC<SectionProps> = ({children, title}) => {
   const isDarkMode = useColorScheme() === 'dark';
 
-  const backgroundStyle = {
-    backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
-  };
+  const titleStyle = useMemo<TextStyle>(
+    () => ({
+      ...styles.sectionTitle,
+      color: isDarkMode ? Colors.white : Colors.black,
+    }),
+    [isDarkMode]
+  );
+
+  const descriptionStyle = useMemo<TextStyle>(
+    () => ({
+      ...styles.sectionDescription,
+      color: isDarkMode ? Colors.light : Colors.dark,
+    }),
+    [isDarkMode]
+  );
+
+  return (
+    <View style={styles.sectionContainer}>
+      <Text style={titleStyle}>{title}</Text>
+      <Text style={descriptionStyle}>{children}</Text>
+    </View>
+  );
+};
+
+const App: FC = () => {
+  const isDarkMode = useColorScheme() === 'dark';
+
+  const backgroundStyle = useMemo<ViewStyle>(
+    () => ({
+      flex: 1,
+      backgroundColor: isDarkMode ? Colors.darker : Colors.lighter,
+    }),
+    [isDarkMode]
+  );
+
+  const contentBackgroundStyle = useMemo<ViewStyle>(
+    () => ({
+      backgroundColor: isDarkMode ? Colors.black : Colors.white,
+    }),
+    [isDarkMode]
+  );
 
   return (
     <SafeAreaView style={backgroundStyle}>
@@ -72,10 +78,7 @@ function App(): React.JSX.Element {
         contentInsetAdjustmentBehavior="automatic"
         style={backgroundStyle}>
         <Header />
-        <View
-          style={{
-            backgroundColor: isDarkMode ? Colors.black : Colors.white,
-          }}>
+        <View style={contentBackgroundStyle}>
           <Section title="Step One">
             Edit <Text style={styles.highlight}>App.tsx</Text> to change this
             screen and then come back to see your edits.
@@ -94,7 +97,7 @@ function App(): React.JSX.Element {
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
 
 const styles = StyleSheet.create({
   sectionContainer: {
